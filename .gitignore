@@ -1,0 +1,6 @@
+.env
+*.raw
+/bin/
+/go-nfc
+plugins/nbdkit-nfc/*.so
+plugins/nbdkit-nfc/*.h
