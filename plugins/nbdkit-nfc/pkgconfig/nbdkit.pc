@@ -1,0 +1,8 @@
+prefix=${pcfiledir}/../../../../nbdkit
+includedir=${prefix}/include
+
+Name: nbdkit
+Description: nbdkit headers for out-of-tree plugins
+Version: 1.48.0
+Cflags: -I${includedir} -I${pcfiledir}/../stub-include
+Libs:
