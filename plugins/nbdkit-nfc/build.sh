@@ -8,8 +8,8 @@ OUT="${1:-${PLUGIN_DIR}/nbdkit-nfc-plugin.so}"
 export PKG_CONFIG_PATH="${PLUGIN_DIR}/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 
 if ! pkg-config --exists nbdkit 2>/dev/null; then
-  echo "nbdkit headers not found. Clone nbdkit next to go-nfc or install nbdkit-devel." >&2
-  echo "Expected: ${PLUGIN_DIR}/../../../../nbdkit/include/nbdkit-plugin.h" >&2
+  echo "pkg-config not found or the bundled nbdkit.pc is broken." >&2
+  echo "The headers are vendored: expected ${PLUGIN_DIR}/include/nbdkit-plugin.h" >&2
   exit 1
 fi
 

@@ -4,3 +4,7 @@
 /go-nfc
 plugins/nbdkit-nfc/*.so
 plugins/nbdkit-nfc/*.h
+build/.build/
+build/.secrets.env
+# RHSM repo files are account-specific and must never be committed
+build/redhat.repo
