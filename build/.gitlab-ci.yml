@@ -1,0 +1,69 @@
+# Build and verify the nbdkit-nfc plugin image.
+#
+# This file lives in build/ but is repo-root-relative in GitLab terms: use
+# `include: local: build/.gitlab-ci.yml` from the root .gitlab-ci.yml
+# (or place a copy at the root).
+#
+# GitLab CI/CD variables (Settings → CI/CD → Variables):
+#   QUAY_AUTH          Quay pull/push credentials (File: containers auth.json,
+#                      or username:password). Name must match quay.secret in
+#                      build-config.yaml.
+#
+# No subscription secrets are needed: the binary RPMs come from the public
+# UBI repositories (plus the public CentOS Stream mirror for the test
+# image; the plugin itself builds from vendored sources). Runners only
+# need plain internet access.
+
+# Pipelines run only when the image recipe or the plugin sources change.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: &nfc_paths
+        - build/build-config.yaml
+        - build/Containerfile
+        - build/Containerfile-test
+        - build/rpms.in.yaml
+        - build/rpms.lock.yaml
+        - build/nbdkit-server/*
+        - build/scripts/*
+        - plugins/nbdkit-nfc/**
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: *nfc_paths
+
+stages:
+  - verify
+  - build
+
+variables:
+  STORAGE_DRIVER: vfs
+  BUILDAH_ISOLATION: chroot
+
+.nfc_scripts:
+  tags:
+    - shared
+  interruptible: true
+  before_script:
+    - command -v make && command -v git
+    - command -v podman || command -v buildah || command -v docker
+
+verify:
+  extends: .nfc_scripts
+  stage: verify
+  script:
+    - make build
+    - make test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *nfc_paths
+
+publish:
+  extends: .nfc_scripts
+  stage: build
+  resource_group: nbdkit-nfc-push
+  script:
+    - make build
+    - make test
+    - make push
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      changes: *nfc_paths

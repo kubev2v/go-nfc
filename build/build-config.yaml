@@ -1,0 +1,17 @@
+# Image labels (name, summary, description) applied to the plugin image.
+name: nfc-nbdkit-plugin
+summary: nbdkit NFC plugin
+description: Contains the go-nfc nbdkit plugin at /nbdkit-nfc-plugin.so
+
+# The image version and go-nfc labels come from `git describe` of this
+# repository (v1.2.3 -> 1.2.3, plain SHA -> first 12 hex chars).
+# make push appends -b, incrementing b from existing tags (1.2.3-1).
+
+quay:
+  repository: quay.io/solenoci/go-nfc
+  # Name of the GitLab CI/CD variable (or local env var) that holds pull/push
+  # credentials. Supported values:
+  #   - path to a containers/auth.json or Docker config.json (GitLab File variable)
+  #   - the JSON content itself
+  #   - username:password (or username:token)
+  secret: QUAY_AUTH

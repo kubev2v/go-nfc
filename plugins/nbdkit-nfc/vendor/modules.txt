@@ -1,0 +1,42 @@
+# github.com/kubev2v/go-nfc v0.0.0 => ../..
+## explicit; go 1.25.0
+github.com/kubev2v/go-nfc/internal/authd
+github.com/kubev2v/go-nfc/internal/nfcblock
+github.com/kubev2v/go-nfc/internal/tlspin
+github.com/kubev2v/go-nfc/internal/vsphere
+github.com/kubev2v/go-nfc/pkg/nfc
+# github.com/vmware/govmomi v0.46.0
+## explicit; go 1.22
+github.com/vmware/govmomi
+github.com/vmware/govmomi/fault
+github.com/vmware/govmomi/find
+github.com/vmware/govmomi/history
+github.com/vmware/govmomi/internal
+github.com/vmware/govmomi/internal/version
+github.com/vmware/govmomi/list
+github.com/vmware/govmomi/nfc
+github.com/vmware/govmomi/object
+github.com/vmware/govmomi/property
+github.com/vmware/govmomi/session
+github.com/vmware/govmomi/session/keepalive
+github.com/vmware/govmomi/task
+github.com/vmware/govmomi/vapi/internal
+github.com/vmware/govmomi/vapi/rest
+github.com/vmware/govmomi/view
+github.com/vmware/govmomi/vim25
+github.com/vmware/govmomi/vim25/debug
+github.com/vmware/govmomi/vim25/json
+github.com/vmware/govmomi/vim25/methods
+github.com/vmware/govmomi/vim25/mo
+github.com/vmware/govmomi/vim25/progress
+github.com/vmware/govmomi/vim25/soap
+github.com/vmware/govmomi/vim25/types
+github.com/vmware/govmomi/vim25/xml
+# golang.org/x/sys v0.47.0
+## explicit; go 1.25.0
+golang.org/x/sys/unix
+# libguestfs.org/nbdkit v1.0.0 => ../../../nbdkit/plugins/golang/src/libguestfs.org/nbdkit
+## explicit; go 1.13
+libguestfs.org/nbdkit
+# github.com/kubev2v/go-nfc => ../..
+# libguestfs.org/nbdkit => ../../../nbdkit/plugins/golang/src/libguestfs.org/nbdkit
