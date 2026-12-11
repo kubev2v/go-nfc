@@ -1,0 +1,47 @@
+# rpm-lockfile-prototype input for the *runtime* nbdkit: the nbdkit-server
+# binary package installed into the UBI base by Containerfile-test.
+# Generates build/nbdkit-server/rpms.lock.yaml.
+#
+#   https://github.com/konflux-ci/rpm-lockfile-prototype
+#
+# This is a separate lockfile (not part of ../rpms.in.yaml) on purpose:
+# nbdkit-server is not in the public UBI content, and it must be resolved
+# against the rpmdb of the image it is actually installed into - the plain
+# ubi:10.2 base of the test image, matching `context.image` below. The
+# builder-stage toolchain has its own lockfile one level up.
+#
+# Binary packages come from the public CentOS Stream 10 mirrors - the
+# public el10 content stream that carries nbdkit. No subscription needed.
+#
+# Regenerate like ../rpms.lock.yaml, on any machine with internet access:
+#
+#   rpm-lockfile-prototype --arch x86_64 \
+#     --outfile rpms.lock.yaml rpms.in.yaml
+
+packages:
+  - nbdkit-server
+
+# Resolve against the test image's base (what is already installed there).
+# Keep this in sync with the final FROM of Containerfile-test.
+context:
+  image: registry.access.redhat.com/ubi10/ubi:10.2-1792744468
+
+arches:
+  - x86_64
+
+installWeakDeps: false
+
+# Nothing consumes source RPMs of these packages - the plugin image build
+# takes the nbdkit headers and bindings from the repository itself
+# (plugins/nbdkit-nfc/{include,vendor}).
+noSources: true
+
+contentOrigin:
+  # Public CentOS Stream 10 content, no subscription needed.
+  repos:
+    - repoid: cs10-baseos
+      baseurl: https://mirror.stream.centos.org/10-stream/BaseOS/$basearch/os
+    - repoid: cs10-appstream
+      baseurl: https://mirror.stream.centos.org/10-stream/AppStream/$basearch/os
+    - repoid: cs10-crb
+      baseurl: https://mirror.stream.centos.org/10-stream/CRB/$basearch/os

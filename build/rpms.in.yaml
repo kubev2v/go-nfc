@@ -1,0 +1,11 @@
+packages:
+  - gcc
+  - glibc-devel
+  - pkgconf-pkg-config
+contentOrigin:
+  repofiles:
+    - ./ubi.repo
+context:
+  containerfile:
+    file: ../build/Containerfile
+arches: [x86_64]
