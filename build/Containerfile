@@ -1,0 +1,63 @@
+# Builder stage: compile the cgo nbdkit plugin from this repository, purely
+# from vendored sources.
+#
+# Everything the plugin build needs is committed in the repository:
+#   * plugins/nbdkit-nfc/vendor/  - all Go dependencies of the plugin
+#     module, including the nbdkit golang bindings (libguestfs.org/nbdkit).
+#     They are vendored from a pinned nbdkit source RPM: no released
+#     distribution and no Go proxy carries the 1.49 APIs the plugin uses
+#     (see build/scripts/vendor-nbdkit.sh).
+#   * plugins/nbdkit-nfc/include/ - the nbdkit C plugin headers
+#     (nbdkit-plugin.h and friends), vendored from the same sources.
+#
+# The only build-time inputs beyond the repository are the compiler
+# toolchain RPMs:
+#   * Konflux hermetic builds: the RPMs from build/rpms.lock.yaml are
+#     prefetched by Hermeto and served from repositories mounted over
+#     /etc/yum.repos.d. No network access is needed.
+#   * Local builds: binary RPMs come from the base image's public UBI
+#     repositories - also no plugin-specific downloads.
+
+FROM registry.access.redhat.com/ubi10/go-toolset:1.25.9-1778589469 AS builder
+
+USER 0
+
+ENV CGO_ENABLED=1
+ENV GOTOOLCHAIN=local
+
+WORKDIR /build
+
+# The current repository (the build context) is the only source. .git is
+# included so build.sh can stamp the version with git describe.
+COPY . go-nfc
+
+# In a Konflux build, /prefetch/prefetch.env points go at the cache
+# directories prefetched by Hermeto (the build harness applies it
+# automatically; the source below is a no-op locally). The go directives
+# used by the committed vendor/ tree stay within the pinned go-toolset
+# (GOTOOLCHAIN=local never downloads another toolchain).
+RUN set -eux; \
+    if [ -f /prefetch/prefetch.env ]; then . /prefetch/prefetch.env; fi; \
+    cd /build/go-nfc/plugins/nbdkit-nfc; \
+    ./build.sh /build/nbdkit-nfc-plugin.so
+
+# Plugin image: /nbdkit-nfc-plugin.so on UBI.
+FROM registry.access.redhat.com/ubi10/ubi:10.2-1792744468
+ARG IMAGE_VERSION
+ARG IMAGE_NAME
+ARG IMAGE_SUMMARY
+ARG IMAGE_DESCRIPTION
+ARG NFC_PLUGIN_REF
+ARG NFC_PLUGIN_COMMIT
+
+LABEL name="${IMAGE_NAME}" \
+  summary="${IMAGE_SUMMARY}" \
+  description="${IMAGE_DESCRIPTION}" \
+  go-nfc.git.ref="${NFC_PLUGIN_REF}" \
+  go-nfc.git.commit="${NFC_PLUGIN_COMMIT}" \
+  org.opencontainers.image.title="${IMAGE_NAME}" \
+  org.opencontainers.image.description="${IMAGE_DESCRIPTION}" \
+  org.opencontainers.image.version="${IMAGE_VERSION}"
+
+COPY --from=builder /build/nbdkit-nfc-plugin.so /nbdkit-nfc-plugin.so
+ENTRYPOINT ["cp", "-a", "/nbdkit-nfc-plugin.so", "/opt/"]

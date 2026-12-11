@@ -1,0 +1,169 @@
+---
+lockfileVersion: 1
+lockfileVendor: redhat
+arches:
+- arch: x86_64
+  packages:
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/appstream/os/Packages/c/cpp-14.4.1-5.el10_3.x86_64.rpm
+    repoid: ubi-10-for-x86_64-appstream-rpms
+    size: 13437434
+    checksum: sha256:6d659277a5b7471865edf8b0b1a572738ccbc52fc1fa2c03fd27f80a80ec99b3
+    name: cpp
+    evr: 14.4.1-5.el10_3
+    sourcerpm: gcc-14.4.1-5.el10_3.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/appstream/os/Packages/g/gcc-14.4.1-5.el10_3.x86_64.rpm
+    repoid: ubi-10-for-x86_64-appstream-rpms
+    size: 39861596
+    checksum: sha256:d97aa952e667a352638c731f7c8eace9968d0981fa612dabec4675c428a4001b
+    name: gcc
+    evr: 14.4.1-5.el10_3
+    sourcerpm: gcc-14.4.1-5.el10_3.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/appstream/os/Packages/g/glibc-devel-2.39-147.el10_3.2.x86_64.rpm
+    repoid: ubi-10-for-x86_64-appstream-rpms
+    size: 602640
+    checksum: sha256:ce639eb80162f3ffe48fabceee96b51c7d4c968b9e110e3d8555a7d3b440f27a
+    name: glibc-devel
+    evr: 2.39-147.el10_3.2
+    sourcerpm: glibc-2.39-147.el10_3.2.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/appstream/os/Packages/k/kernel-headers-6.12.0-264.24.1.el10_3.x86_64.rpm
+    repoid: ubi-10-for-x86_64-appstream-rpms
+    size: 3611797
+    checksum: sha256:ca1116371b3ad9c6bff73c98d929de754c0d6a971635a2ab42e8d9af688dee23
+    name: kernel-headers
+    evr: 6.12.0-264.24.1.el10_3
+    sourcerpm: kernel-6.12.0-264.24.1.el10_3.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/appstream/os/Packages/l/libmpc-1.3.1-7.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-appstream-rpms
+    size: 75330
+    checksum: sha256:0ffe6cc4aa8936e1ed0d807c8bb059a864aa5cb687cde85f211f3d050a45a1a2
+    name: libmpc
+    evr: 1.3.1-7.el10
+    sourcerpm: libmpc-1.3.1-7.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/appstream/os/Packages/l/libxcrypt-devel-4.4.36-10.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-appstream-rpms
+    size: 34028
+    checksum: sha256:5e98ac0095da4e23b8a7b0dfc8d6fc97b0fa0d6c5d7bb0d70fe1dbf97ae64eb6
+    name: libxcrypt-devel
+    evr: 4.4.36-10.el10
+    sourcerpm: libxcrypt-4.4.36-10.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/b/binutils-2.41-66.el10_3.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 6713380
+    checksum: sha256:5a0be3e1effc994e95f39255ea793b9ff2583e304ba44d0c1d28e0c4d503d441
+    name: binutils
+    evr: 2.41-66.el10_3
+    sourcerpm: binutils-2.41-66.el10_3.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/b/binutils-gold-2.41-66.el10_3.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 820092
+    checksum: sha256:10f1c624b10809c694612e33cc7b61908afd944929408335f96f94f49515a28f
+    name: binutils-gold
+    evr: 2.41-66.el10_3
+    sourcerpm: binutils-2.41-66.el10_3.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/e/elfutils-debuginfod-client-0.195-1.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 51208
+    checksum: sha256:3495562ae8e9c5a704bd25b2eef78a088dfe41f8d819de57bb50a3e91621c706
+    name: elfutils-debuginfod-client
+    evr: 0.195-1.el10
+    sourcerpm: elfutils-0.195-1.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/e/elfutils-libelf-0.195-1.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 216713
+    checksum: sha256:c5cdbca8cb4c08314d1313fbea909b277575d6f1ea40f55663699c058fc34c25
+    name: elfutils-libelf
+    evr: 0.195-1.el10
+    sourcerpm: elfutils-0.195-1.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/e/elfutils-libs-0.195-1.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 280502
+    checksum: sha256:63409fc44b5ca17b0933761a0c3ad29247e9797405ac6e37aecef36a1c50f5ca
+    name: elfutils-libs
+    evr: 0.195-1.el10
+    sourcerpm: elfutils-0.195-1.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/g/glibc-2.39-147.el10_3.2.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 2204251
+    checksum: sha256:3faf50fee1022c2cf0d27b432b2f6ee504aad15aec1fc1fbca880516ab41734a
+    name: glibc
+    evr: 2.39-147.el10_3.2
+    sourcerpm: glibc-2.39-147.el10_3.2.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/g/glibc-common-2.39-147.el10_3.2.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 331745
+    checksum: sha256:8f1dfccfe49b15f03a346a18b99532831e84d796d3f6e7d7d9c90f94b94542b7
+    name: glibc-common
+    evr: 2.39-147.el10_3.2
+    sourcerpm: glibc-2.39-147.el10_3.2.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/g/glibc-langpack-en-2.39-147.el10_3.2.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 684860
+    checksum: sha256:dd148ff44f6b4ddaac641de3c837ffb929068b645d2ff2fe1ce342cc3c1deceb
+    name: glibc-langpack-en
+    evr: 2.39-147.el10_3.2
+    sourcerpm: glibc-2.39-147.el10_3.2.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/g/glibc-minimal-langpack-2.39-147.el10_3.2.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 30073
+    checksum: sha256:c0f5aaf9039dff166ba9c2dad486552ecb989a4856d62ee9018f7bb4e729ecd9
+    name: glibc-minimal-langpack
+    evr: 2.39-147.el10_3.2
+    sourcerpm: glibc-2.39-147.el10_3.2.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/j/jansson-2.14-3.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 49616
+    checksum: sha256:b5d6eeea14961f64ece8b3bbefeb53a61424822ccbaedb833f7fc7e50f6707c5
+    name: jansson
+    evr: 2.14-3.el10
+    sourcerpm: jansson-2.14-3.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/l/libgcc-14.4.1-5.el10_3.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 140118
+    checksum: sha256:1a6dcdb16a7121cd2bdade709afe6459e79ca7d59f100b7ae38a19727f09dc53
+    name: libgcc
+    evr: 14.4.1-5.el10_3
+    sourcerpm: gcc-14.4.1-5.el10_3.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/l/libgomp-14.4.1-5.el10_3.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 368681
+    checksum: sha256:50ae4d0ee3f24d5816458de375d6941978202bb00d18f012fd43d680d2eccd29
+    name: libgomp
+    evr: 14.4.1-5.el10_3
+    sourcerpm: gcc-14.4.1-5.el10_3.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/l/libpkgconf-2.1.0-3.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 41667
+    checksum: sha256:3c771e6212564874eb7e6200f22cb2e05265e7319984590c0f4de3eb5733b75f
+    name: libpkgconf
+    evr: 2.1.0-3.el10
+    sourcerpm: pkgconf-2.1.0-3.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/m/make-4.4.1-9.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 605276
+    checksum: sha256:1c7b61c065106c0eb3a958e55ffbe37734aebcf440b0c36435ca7eb41b8e0110
+    name: make
+    evr: 1:4.4.1-9.el10
+    sourcerpm: make-4.4.1-9.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/p/pkgconf-2.1.0-3.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 49544
+    checksum: sha256:63c965654dfd260d755bd36bdb19ced0036aa4c1e2b64d726c95fad98b2dc041
+    name: pkgconf
+    evr: 2.1.0-3.el10
+    sourcerpm: pkgconf-2.1.0-3.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/p/pkgconf-m4-2.1.0-3.el10.noarch.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 15861
+    checksum: sha256:f6a99c6e64b9358a0b4db60e4fb2b5c858eb0487a504690e80d1b84b9d044995
+    name: pkgconf-m4
+    evr: 2.1.0-3.el10
+    sourcerpm: pkgconf-2.1.0-3.el10.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/p/pkgconf-pkg-config-2.1.0-3.el10.x86_64.rpm
+    repoid: ubi-10-for-x86_64-baseos-rpms
+    size: 12216
+    checksum: sha256:b90a31630640ca9a05ba842032ccbe7ae786318bb808ffb49f252acdb1419235
+    name: pkgconf-pkg-config
+    evr: 2.1.0-3.el10
+    sourcerpm: pkgconf-2.1.0-3.el10.src.rpm
+  source: []
+  module_metadata: []

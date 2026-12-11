@@ -23,14 +23,63 @@ Parameters match **nbdkit-vddk-plugin** remote mode, plus NFC throughput knobs:
 
 ## Build
 
-Requires Go, nbdkit (runtime), and nbdkit headers from a checkout of [nbdkit](https://gitlab.com/nbdkit/nbdkit) (or `nbdkit-devel`).
+The build is self-contained: all Go dependencies — including the nbdkit
+golang bindings (`libguestfs.org/nbdkit`) — are vendored in
+[`vendor/`](vendor/), and the nbdkit C headers in [`include/`](include/).
+Building needs nothing besides Go (with cgo), a C compiler and `pkg-config` —
+no nbdkit checkout, no `nbdkit-devel`, no module downloads:
 
 ```bash
 ./build.sh
 # → nbdkit-nfc-plugin.so
 ```
 
-Set `NBDKIT_SRC` if nbdkit is not at `../../../nbdkit` relative to the repo (edit `pkgconfig/nbdkit.pc` or override `PKG_CONFIG_PATH`).
+The container flow (`make -C build build`) builds the same thing in a UBI
+go-toolset image.
+
+The bindings and headers are vendored from a pinned nbdkit source RPM: the
+plugin uses APIs from nbdkit ≥ 1.49 (`nbdkit.ReadPassword`,
+`nbdkit.ParseBool`, `nbdkit.Extent`) that no released distribution — nor
+the Go module proxy, which only serves release tags — carries yet. When
+moving to a newer nbdkit, re-vendor via
+`make -C build vendor`
+([`build/scripts/vendor-nbdkit.sh`](../../build/scripts/vendor-nbdkit.sh)).
+
+### Re-vendoring after library changes
+
+`vendor/` also carries a snapshot of this repository's packages — the
+plugin depends on `github.com/kubev2v/go-nfc` through the `replace ../..`
+directive in `go.mod`, and while `vendor/` exists, `go build` compiles
+against the snapshot, not the live tree. After any change to `pkg/` or
+`internal/`, refresh it and commit `vendor/` together with the change
+(the vendored diff mirrors the library diff; the bindings don't churn,
+and `include/` and `go.mod`/`go.sum` stay untouched for plain edits):
+
+```bash
+make -C build vendor
+```
+
+The same command refreshes the requirements when the library's
+dependencies moved: it runs `go mod tidy` before `go mod vendor`, which
+is a no-op for code-only edits and updates the plugin's
+`go.mod`/`go.sum` otherwise.
+
+For tight edit-build cycles, keep a checkout of the pinned nbdkit sources
+next to this repository — that is where the `replace` directives point —
+and skip the per-run download:
+
+```bash
+git clone -b v1.49.3 https://gitlab.com/nbdkit/nbdkit.git ../nbdkit
+(cd plugins/nbdkit-nfc && go mod tidy && go mod vendor)  # refresh, no download
+GOFLAGS=-mod=mod ./build.sh                              # build against the live pkg/ & internal/
+rm -rf ../nbdkit                                         # when done; make -C build vendor
+                                                         # refuses to run while it exists
+```
+
+Keep that checkout at the pinned version (see
+`build/scripts/vendor-nbdkit.sh`): `include/` holds the headers of
+exactly that nbdkit, and a drifted checkout would re-vendor bindings
+that no longer match them.
 
 ## Run
 

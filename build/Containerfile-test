@@ -1,0 +1,26 @@
+# Test image: copy /nbdkit-nfc-plugin.so from a built plugin image into
+# nbdkit-server and dump the plugin.
+#
+#   make test PLUGIN_IMAGE=quay.io/solenoci/go-nfc:0.1.4-1
+#
+# nbdkit-server is not in the public UBI content, so it is pulled from the
+# public CentOS Stream 10 mirror (el10 content). In hermetic builds that
+# repo is unreachable - skip_if_unavailable makes dnf fall back to the
+# repositories Hermeto prefetched from nbdkit-server/rpms.lock.yaml.
+
+ARG PLUGIN_IMAGE
+FROM ${PLUGIN_IMAGE} AS plugin
+
+FROM registry.access.redhat.com/ubi10/ubi:10.2-1792744468
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+    --setopt=skip_if_unavailable=True \
+    --repofrompath="cs10-appstream,https://mirror.stream.centos.org/10-stream/AppStream/$(rpm -E %_arch)/os/" \
+    --enablerepo="cs10-appstream" \
+    nbdkit-server && \
+    dnf clean all
+
+COPY --from=plugin /nbdkit-nfc-plugin.so /usr/lib64/nbdkit/plugins/nbdkit-nfc-plugin.so
+
+ENTRYPOINT ["nbdkit"]
+CMD ["nfc", "--dump-plugin"]
