@@ -18,7 +18,7 @@
 #   * Local builds: binary RPMs come from the base image's public UBI
 #     repositories - also no plugin-specific downloads.
 
-FROM registry.access.redhat.com/ubi10/go-toolset:1.25.9-1778589469 AS builder
+FROM registry.access.redhat.com/ubi10/go-toolset:1.27.4-1796900342 AS builder
 
 USER 0
 
