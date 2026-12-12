@@ -11,7 +11,7 @@
 ARG PLUGIN_IMAGE
 FROM ${PLUGIN_IMAGE} AS plugin
 
-FROM registry.access.redhat.com/ubi10/ubi:10.2-1792744468
+FROM registry.access.redhat.com/ubi10/ubi:10.3-1796883846
 
 RUN dnf install -y --setopt=install_weak_deps=False \
     --setopt=skip_if_unavailable=True \
