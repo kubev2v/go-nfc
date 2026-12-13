@@ -42,7 +42,7 @@ RUN set -eux; \
     ./build.sh /build/nbdkit-nfc-plugin.so
 
 # Plugin image: /nbdkit-nfc-plugin.so on UBI.
-FROM registry.access.redhat.com/ubi10/ubi:10.2-1792744468
+FROM registry.access.redhat.com/ubi10/ubi:10.3-1796883846
 ARG IMAGE_VERSION
 ARG IMAGE_NAME
 ARG IMAGE_SUMMARY
