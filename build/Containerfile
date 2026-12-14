@@ -37,27 +37,32 @@ COPY . go-nfc
 # used by the committed vendor/ tree stay within the pinned go-toolset
 # (GOTOOLCHAIN=local never downloads another toolchain).
 RUN set -eux; \
-    if [ -f /prefetch/prefetch.env ]; then . /prefetch/prefetch.env; fi; \
-    cd /build/go-nfc/plugins/nbdkit-nfc; \
-    ./build.sh /build/nbdkit-nfc-plugin.so
+  if [ -f /prefetch/prefetch.env ]; then . /prefetch/prefetch.env; fi; \
+  cd /build/go-nfc/plugins/nbdkit-nfc; \
+  ./build.sh /build/nbdkit-nfc-plugin.so
 
 # Plugin image: /nbdkit-nfc-plugin.so on UBI.
 FROM registry.access.redhat.com/ubi10/ubi:10.2-1792744468
-ARG IMAGE_VERSION
-ARG IMAGE_NAME
-ARG IMAGE_SUMMARY
-ARG IMAGE_DESCRIPTION
-ARG NFC_PLUGIN_REF
-ARG NFC_PLUGIN_COMMIT
-
-LABEL name="${IMAGE_NAME}" \
-  summary="${IMAGE_SUMMARY}" \
-  description="${IMAGE_DESCRIPTION}" \
-  go-nfc.git.ref="${NFC_PLUGIN_REF}" \
-  go-nfc.git.commit="${NFC_PLUGIN_COMMIT}" \
-  org.opencontainers.image.title="${IMAGE_NAME}" \
-  org.opencontainers.image.description="${IMAGE_DESCRIPTION}" \
-  org.opencontainers.image.version="${IMAGE_VERSION}"
 
 COPY --from=builder /build/nbdkit-nfc-plugin.so /nbdkit-nfc-plugin.so
 ENTRYPOINT ["cp", "-a", "/nbdkit-nfc-plugin.so", "/opt/"]
+
+ARG MTV_VERSION
+ARG REGISTRY
+ARG REVISION
+ARG CPE
+
+LABEL \
+  com.redhat.component="mtv-go-nfc-container" \
+  name="${REGISTRY}/mtv-go-nfc-rhel10" \
+  license="Apache License 2.0" \
+  io.k8s.display-name="Migration Toolkit for Virtualization" \
+  io.k8s.description="Migration Toolkit for Virtualization - Go NFC" \
+  io.openshift.tags="migration,mtv,forklift" \
+  summary="Migration Toolkit for Virtualization - Go NFC" \
+  cpe="cpe:/a:redhat:migration_toolkit_virtualization:${CPE}::el10" \
+  description="Migration Toolkit for Virtualization - Go NFC" \
+  maintainer="Migration Toolkit for Virtualization Team <migtoolkit-virt@redhat.com>" \
+  version="$MTV_VERSION" \
+  revision="$REVISION"
+
