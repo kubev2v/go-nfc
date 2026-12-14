@@ -4,17 +4,16 @@ metadata:
   annotations:
     build.appstudio.openshift.io/repo: https://github.com/kubev2v/go-nfc?rev={{revision}}
     build.appstudio.redhat.com/commit_sha: '{{revision}}'
-    build.appstudio.redhat.com/pull_request_number: '{{pull_request_number}}'
     build.appstudio.redhat.com/target_branch: '{{target_branch}}'
-    pipelinesascode.tekton.dev/cancel-in-progress: "true"
+    pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/max-keep-runs: "3"
-    pipelinesascode.tekton.dev/on-cel-expression: event == "pull_request" && target_branch
-      == "main"
+    pipelinesascode.tekton.dev/on-cel-expression: event == "push" && target_branch
+      == "release-5.0"
   labels:
-    appstudio.openshift.io/application: forklift-operator-dev-preview
-    appstudio.openshift.io/component: go-nfc-dev-preview
+    appstudio.openshift.io/application: forklift-operator-5-0
+    appstudio.openshift.io/component: go-nfc-5-0
     pipelines.appstudio.openshift.io/type: build
-  name: go-nfc-dev-preview-on-pull-request
+  name: go-nfc-5-0-on-push
   namespace: rh-mtv-1-tenant
 spec:
   params:
@@ -23,9 +22,7 @@ spec:
   - name: revision
     value: '{{revision}}'
   - name: output-image
-    value: quay.io/redhat-user-workloads/rh-mtv-1-tenant/forklift-operator-dev-preview/go-nfc-dev-preview:on-pr-{{revision}}
-  - name: image-expires-after
-    value: 5d
+    value: quay.io/redhat-user-workloads/rh-mtv-1-tenant/forklift-operator-5-0/go-nfc-5-0:{{revision}}
   - name: dockerfile
     value: build/Containerfile
   - name: path-context
@@ -550,7 +547,7 @@ spec:
     - name: netrc
       optional: true
   taskRunTemplate:
-    serviceAccountName: build-pipeline-go-nfc-dev-preview
+    serviceAccountName: build-pipeline-go-nfc-5-0
   workspaces:
   - name: git-auth
     secret:
