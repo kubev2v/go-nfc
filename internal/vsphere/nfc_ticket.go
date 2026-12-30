@@ -111,14 +111,14 @@ func (c *Client) getNfcTicket(ctx context.Context, req ticketRequest) (*Ticket, 
 
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	switch {
-	case req.insecure:
-		tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec
-	case req.thumbprint != "":
+	case req.thumbprint != "": // checked even with insecure
 		u, err := url.Parse(req.sdkURL)
 		if err != nil {
 			return nil, fmt.Errorf("parse sdk url: %w", err)
 		}
 		tr.TLSClientConfig = tlspin.Config(u.Hostname(), req.thumbprint)
+	case req.insecure:
+		tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec
 	}
 	client := &http.Client{Transport: tr}
 

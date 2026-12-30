@@ -12,11 +12,11 @@ Parameters match **nbdkit-vddk-plugin** remote mode, plus NFC throughput knobs:
 | `vm=` | yes | VM name, `uuid=...`, or `moref=vm-NN` |
 | `file=` | no | VMDK datastore path (default: first disk) |
 | `snapshot=` | no | Snapshot name, tree path, or moRef |
-| `thumbprint=` | no | SHA1 thumbprint |
+| `thumbprint=` | no | SHA1 thumbprint of the server certificate, also checked with `insecure=1` |
 | `cookie=` | no | SOAP session cookie reuse |
 | `port=` | no | SOAP port (default 443) |
 | `nfchostport=` | no | NFC authd port (default 902) |
-| `insecure=1` | no | Skip TLS verification |
+| `insecure=1` | no | Skip TLS verification when there is no `thumbprint=` |
 | `sessions=` | no | Parallel NFC connections (default 1) |
 | `pipeline=` | no | In-flight NFC block reads per session (default 16) |
 | `multiconn=` | no | Advertise NBD multi-conn (default on when `sessions>1`) |

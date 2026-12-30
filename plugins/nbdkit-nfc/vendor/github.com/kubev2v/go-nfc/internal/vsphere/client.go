@@ -133,10 +133,10 @@ func connectGovmomi(ctx context.Context, u *url.URL, host string, opts ConnectOp
 	if opts.Thumbprint != "" {
 		soapClient.SetThumbprint(host, opts.Thumbprint)
 		// Also pin via TLSClientConfig: SetThumbprint only hooks DialTLS, which
-		// net/http skips for proxied HTTPS (HTTP_PROXY/HTTPS_PROXY).
-		if !opts.Insecure {
-			soapClient.DefaultTransport().TLSClientConfig = tlspin.Config(host, opts.Thumbprint)
-		}
+		// net/http skips for proxied HTTPS (HTTP_PROXY/HTTPS_PROXY), and only
+		// checks the thumbprint when normal verification fails, which never
+		// happens with Insecure.
+		soapClient.DefaultTransport().TLSClientConfig = tlspin.Config(host, opts.Thumbprint)
 	}
 	vimClient, err := vim25.NewClient(ctx, soapClient)
 	if err != nil {
