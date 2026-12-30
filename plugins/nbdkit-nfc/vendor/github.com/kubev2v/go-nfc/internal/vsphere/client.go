@@ -234,23 +234,26 @@ func (c *Client) ResolveDiskPath(diskPath string) (string, error) {
 		return "", fmt.Errorf("vm has no config")
 	}
 	diskPath = strings.TrimSpace(diskPath)
-	for _, dev := range c.VM.Config.Hardware.Device {
-		disk, ok := dev.(*types.VirtualDisk)
-		if !ok || disk.Backing == nil {
-			continue
-		}
-		path := diskPathFromBacking(disk.Backing)
-		if path == "" {
-			continue
-		}
-		if diskPath == "" || pathsMatch(path, diskPath) {
-			return path, nil
-		}
-	}
 	if diskPath == "" {
+		for _, dev := range c.VM.Config.Hardware.Device {
+			disk, ok := dev.(*types.VirtualDisk)
+			if !ok || disk.Backing == nil {
+				continue
+			}
+			if path := diskPathFromBacking(disk.Backing); path != "" {
+				return path, nil
+			}
+		}
 		return "", fmt.Errorf("no virtual disk found on vm %q", c.VM.Name)
 	}
-	return "", fmt.Errorf("disk %q not found on vm %q", diskPath, c.VM.Name)
+	path, ok, err := diskPathInDevices(c.VM.Config.Hardware.Device, diskPath)
+	if err != nil {
+		return "", err
+	}
+	if !ok {
+		return "", fmt.Errorf("disk %q not found on vm %q", diskPath, c.VM.Name)
+	}
+	return path, nil
 }
 
 // DiskCapacityBytes returns capacity of the disk matching path, or first disk.

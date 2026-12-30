@@ -203,9 +203,9 @@ func TestFirstDiskPathFromDevices(t *testing.T) {
 	if _, err := firstDiskPathFromDevices(nil); err == nil {
 		t.Fatal("expected empty devices error")
 	}
-	got, ok := diskPathInDevices(devs, "snap.vmdk")
-	if !ok || got != "[ds] snap.vmdk" {
-		t.Fatalf("in devices %q %v", got, ok)
+	got, ok, err := diskPathInDevices(devs, "snap.vmdk")
+	if err != nil || !ok || got != "[ds] snap.vmdk" {
+		t.Fatalf("in devices %q %v %v", got, ok, err)
 	}
 }
 

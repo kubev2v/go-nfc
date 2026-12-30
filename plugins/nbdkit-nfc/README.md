@@ -10,7 +10,7 @@ Parameters match **nbdkit-vddk-plugin** remote mode, plus NFC throughput knobs:
 | `user=` | yes | Username |
 | `password=` | yes | Password, or `+FILENAME` (CDI) |
 | `vm=` | yes | VM name, `uuid=...`, or `moref=vm-NN` |
-| `file=` | no | VMDK datastore path (default: first disk) |
+| `file=` | no | VMDK datastore path, or a file name only one disk has (default: first disk) |
 | `snapshot=` | no | Snapshot name, tree path, or moRef |
 | `thumbprint=` | no | SHA1 thumbprint |
 | `cookie=` | no | SOAP session cookie reuse |

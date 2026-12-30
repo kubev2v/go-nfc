@@ -74,7 +74,9 @@ func (c *Client) snapshotDisk(ctx context.Context, snapshot, diskPath string) (*
 			return nil, nil, err
 		}
 		diskPath = path
-	} else if path, ok := diskPathInDevices(devices, diskPath); ok {
+	} else if path, ok, err := diskPathInDevices(devices, diskPath); err != nil {
+		return nil, nil, err
+	} else if ok {
 		diskPath = path
 	} else {
 		diskID, err := c.diskObjectIDForPath(diskPath)
@@ -130,6 +132,8 @@ func (c *Client) snapshotDevices(ctx context.Context, snapRef types.ManagedObjec
 }
 
 func (c *Client) diskObjectIDForPath(diskPath string) (string, error) {
+	var paths []string
+	var disks []*types.VirtualDisk
 	for _, dev := range c.VM.Config.Hardware.Device {
 		disk, ok := dev.(*types.VirtualDisk)
 		if !ok {
@@ -139,25 +143,26 @@ func (c *Client) diskObjectIDForPath(diskPath string) (string, error) {
 		if path == "" {
 			continue
 		}
-		matched := pathsMatch(path, diskPath)
-		if !matched {
-			if b, ok := disk.Backing.(*types.VirtualDiskFlatVer2BackingInfo); ok {
-				for p := b.Parent; p != nil; p = p.Parent {
-					if pathsMatch(p.FileName, diskPath) {
-						matched = true
-						break
-					}
-				}
+		paths = append(paths, path)
+		disks = append(disks, disk)
+		if b, ok := disk.Backing.(*types.VirtualDiskFlatVer2BackingInfo); ok {
+			for p := b.Parent; p != nil; p = p.Parent {
+				paths = append(paths, p.FileName)
+				disks = append(disks, disk)
 			}
-		}
-		if matched {
-			if disk.DiskObjectId == "" {
-				return "", fmt.Errorf("disk %q has no DiskObjectId", diskPath)
-			}
-			return disk.DiskObjectId, nil
 		}
 	}
-	return "", fmt.Errorf("disk %q not found on vm %q", diskPath, c.VM.Name)
+	i, err := matchPath(paths, diskPath)
+	if err != nil {
+		return "", err
+	}
+	if i < 0 {
+		return "", fmt.Errorf("disk %q not found on vm %q", diskPath, c.VM.Name)
+	}
+	if disks[i].DiskObjectId == "" {
+		return "", fmt.Errorf("disk %q has no DiskObjectId", diskPath)
+	}
+	return disks[i].DiskObjectId, nil
 }
 
 func firstDiskPathFromDevices(devices []types.BaseVirtualDevice) (string, error) {
@@ -173,20 +178,49 @@ func firstDiskPathFromDevices(devices []types.BaseVirtualDevice) (string, error)
 	return "", fmt.Errorf("no virtual disk found in snapshot")
 }
 
-func diskPathInDevices(devices []types.BaseVirtualDevice, diskPath string) (string, bool) {
+func diskPathInDevices(devices []types.BaseVirtualDevice, diskPath string) (string, bool, error) {
+	var paths []string
 	for _, dev := range devices {
 		disk, ok := dev.(*types.VirtualDisk)
 		if !ok || disk.Backing == nil {
 			continue
 		}
-		path := diskPathFromBacking(disk.Backing)
-		if path != "" && pathsMatch(path, diskPath) {
-			return path, true
+		if path := diskPathFromBacking(disk.Backing); path != "" {
+			paths = append(paths, path)
 		}
 	}
-	return "", false
+	i, err := matchPath(paths, diskPath)
+	if err != nil || i < 0 {
+		return "", false, err
+	}
+	return paths[i], true, nil
 }
 
+// matchPath returns the index of the path that diskPath refers to, or -1.
+// An identical path wins. Otherwise diskPath must match only one of them.
+func matchPath(paths []string, diskPath string) (int, error) {
+	match, other := -1, -1
+	for i, path := range paths {
+		if path == diskPath {
+			return i, nil
+		}
+		if !pathsMatch(path, diskPath) {
+			continue
+		}
+		if match < 0 {
+			match = i
+		} else if paths[match] != path {
+			other = i
+		}
+	}
+	if other >= 0 {
+		return -1, fmt.Errorf("disk %q matches both %q and %q, use the full datastore path", diskPath, paths[match], paths[other])
+	}
+	return match, nil
+}
+
+// pathsMatch reports whether b refers to the disk at datastore path a.
+// The datastore and the folder are compared only when b has them.
 func pathsMatch(a, b string) bool {
 	if a == b {
 		return true
@@ -195,7 +229,18 @@ func pathsMatch(a, b string) bool {
 	if da != "" && db != "" && !strings.EqualFold(da, db) {
 		return false
 	}
+	if fb := pathInDatastore(b); strings.Contains(fb, "/") {
+		return pathInDatastore(a) == fb
+	}
 	return pathBase(a) == pathBase(b)
+}
+
+// pathInDatastore strips the "[datastore]" prefix.
+func pathInDatastore(path string) string {
+	if i := strings.Index(path, "]"); i >= 0 && datastoreName(path) != "" {
+		path = path[i+1:]
+	}
+	return strings.TrimSpace(path)
 }
 
 func datastoreName(path string) string {
