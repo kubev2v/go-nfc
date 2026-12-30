@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"sort"
 	"sync"
 	"time"
 )
@@ -259,6 +260,25 @@ type AllocatedExtent struct {
 	Offset uint64
 	Length uint64
 	Type   uint32 // 0 = allocated, 3 = hole|zero
+}
+
+// ClipExtents returns the parts of extents inside [offset, offset+count).
+// extents must be sorted by offset and must not overlap.
+func ClipExtents(extents []AllocatedExtent, offset, count uint64) []AllocatedExtent {
+	end := offset + count
+	first := sort.Search(len(extents), func(i int) bool {
+		return extents[i].Offset+extents[i].Length > offset
+	})
+	var out []AllocatedExtent
+	for _, e := range extents[first:] {
+		if e.Offset >= end {
+			break
+		}
+		start := max(e.Offset, offset)
+		stop := min(e.Offset+e.Length, end)
+		out = append(out, AllocatedExtent{Offset: start, Length: stop - start, Type: e.Type})
+	}
+	return out
 }
 
 // QueryAllocatedBlocks queries the allocation map for the entire disk.

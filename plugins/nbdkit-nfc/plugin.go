@@ -360,12 +360,12 @@ func parsePositiveInt(key, value string) (int, error) {
 // This is safe since we do not support writes.
 var (
 	extentsMu    sync.Mutex
-	extentsCache []nbdkit.Extent
+	extentsCache []nfcblock.AllocatedExtent
 	extentsDone  bool
 	extentsErr   error
 )
 
-func getExtentsCache() ([]nbdkit.Extent, error) {
+func getExtentsCache() ([]nfcblock.AllocatedExtent, error) {
 	extentsMu.Lock()
 	defer extentsMu.Unlock()
 	if extentsDone {
@@ -402,13 +402,7 @@ func getExtentsCache() ([]nbdkit.Extent, error) {
 		nbdkit.Debug(fmt.Sprintf("extents cache: %d entries",
 			len(extents)))
 	}
-	extentsCache = make([]nbdkit.Extent, len(extents))
-	for i := 0; i < len(extents); i++ {
-		extentsCache[i] = nbdkit.Extent{Offset: extents[i].Offset,
-			Length: extents[i].Length,
-			// Type is compatible so we can just copy it
-			Type: extents[i].Type}
-	}
+	extentsCache = extents
 	extentsDone = true
 	return extentsCache, nil
 }
@@ -425,7 +419,14 @@ func (c *nfcConnection) Extents(count uint32, offset uint64,
 		nbdkit.Debug(fmt.Sprintf("extents error: %v", err))
 		return nil, err
 	}
-	return cache, nil
+	// nbdkit can abort on an extent that is longer than the request.
+	clipped := nfcblock.ClipExtents(cache, offset, uint64(count))
+	extents := make([]nbdkit.Extent, len(clipped))
+	for i, e := range clipped {
+		// Type is compatible so we can just copy it
+		extents[i] = nbdkit.Extent{Offset: e.Offset, Length: e.Length, Type: e.Type}
+	}
+	return extents, nil
 }
 
 //export plugin_init

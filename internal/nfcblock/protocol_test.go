@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"io"
 	"net"
+	"slices"
 	"sync"
 	"testing"
 )
@@ -395,5 +396,33 @@ func TestOpenFailedStatus(t *testing.T) {
 	}()
 	if _, err := NewSession(c1).Open("x"); err == nil {
 		t.Fatal("nonzero open status must fail")
+	}
+}
+
+func TestClipExtents(t *testing.T) {
+	const gib = 1 << 30
+	extents := []AllocatedExtent{
+		{Offset: 0, Length: 100, Type: 0},
+		{Offset: 100, Length: 50, Type: 3},
+		{Offset: 150, Length: 6 * gib, Type: 0},
+	}
+	tests := []struct {
+		name          string
+		offset, count uint64
+		want          []AllocatedExtent
+	}{
+		{"whole disk", 0, 150 + 6*gib, extents},
+		{"inside one extent", 10, 20, []AllocatedExtent{{Offset: 10, Length: 20, Type: 0}}},
+		{"across a boundary", 90, 20, []AllocatedExtent{{Offset: 90, Length: 10, Type: 0}, {Offset: 100, Length: 10, Type: 3}}},
+		{"exactly one extent", 100, 50, extents[1:2]},
+		{"part of an extent over 4 GiB", 150, 4*gib - 512, []AllocatedExtent{{Offset: 150, Length: 4*gib - 512, Type: 0}}},
+		{"past the end", 150 + 6*gib, 512, nil},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ClipExtents(extents, tc.offset, tc.count); !slices.Equal(got, tc.want) {
+				t.Fatalf("got %+v, want %+v", got, tc.want)
+			}
+		})
 	}
 }
